@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mistik Yapay Zeka Falı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* index.css'den gelen mistik stiller */
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #fbbf24;
+            --background: #0f0a19;
+        }
+        body {
+            background-color: var(--background);
+            color: #fefce8;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .mystical-glow { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+        .glass-card {
+            background: rgba(25, 20, 40, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 1rem;
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="min-h-screen p-4 md:p-8">
+        <header class="text-center mb-12">
+            <h1 class="text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-yellow-400" style="font-family: 'Cormorant Garamond';">Mistik Falcı</h1>
+            <p class="text-gray-400">Yapay zeka ile geleceğin kapılarını aralayın</p>
+        </header>
+
+        <div id="home-page" class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            <div onclick="showSelect('tarot', '🔮')" class="glass-card p-6 cursor-pointer hover:scale-105 transition-all">
+                <div class="text-6xl mb-4 animate-float">🔮</div>
+                <h3 class="text-2xl font-bold mb-2">Tarot Falı</h3>
+                <p class="text-sm text-gray-400">Kartların gizemli dünyasına adım atın.</p>
+            </div>
+            <div onclick="showSelect('palm', '✋')" class="glass-card p-6 cursor-pointer hover:scale-105 transition-all">
+                <div class="text-6xl mb-4 animate-float">✋</div>
+                <h3 class="text-2xl font-bold mb-2">El Falı</h3>
+                <p class="text-sm text-gray-400">Avuç içinizdeki çizgilerin hikayesi.</p>
+            </div>
+            <div onclick="showSelect('coffee', '☕')" class="glass-card p-6 cursor-pointer hover:scale-105 transition-all">
+                <div class="text-6xl mb-4 animate-float">☕</div>
+                <h3 class="text-2xl font-bold mb-2">Kahve Falı</h3>
+                <p class="text-sm text-gray-400">Fincandaki sembolleri yapay zeka çözsün.</p>
+            </div>
+        </div>
+
+        <div id="select-page" class="hidden max-w-2xl mx-auto text-center">
+            <button onclick="goHome()" class="mb-4 text-purple-400">← Geri Dön</button>
+            <div class="glass-card p-8">
+                <div id="select-icon" class="text-7xl mb-6"></div>
+                <h2 id="select-title" class="text-3xl font-bold mb-6"></h2>
+                <input type="file" id="fileInput" class="hidden" onchange="handleFile(event)">
+                <label for="fileInput" class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 rounded-full cursor-pointer transition-all inline-block">
+                    Fotoğraf Yükle veya Çek
+                </label>
+                <div id="preview-container" class="mt-6 hidden">
+                    <img id="image-preview" class="max-h-64 mx-auto rounded-lg mb-4">
+                    <button onclick="startAnalyze()" class="bg-yellow-500 text-black font-bold px-10 py-3 rounded-full">Falıma Bak!</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-page" class="hidden max-w-3xl mx-auto">
+            <div class="glass-card p-8 mystical-glow">
+                <h2 class="text-3xl font-bold mb-6 text-yellow-400">Falınız Yorumlandı...</h2>
+                <div class="space-y-6 text-gray-200">
+                    <div><h4 class="font-bold text-purple-400">Genel Durum</h4><p id="res-general"></p></div>
+                    <div><h4 class="font-bold text-purple-400">Aşk Hayatı</h4><p id="res-love"></p></div>
+                    <div><h4 class="font-bold text-purple-400">Kariyer</h4><p id="res-career"></p></div>
+                </div>
+                <button onclick="goHome()" class="mt-8 w-full bg-gradient-to-r from-purple-600 to-pink-600 py-3 rounded-lg font-bold">Yeni Fal Bak</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sayfa Yönetimi
+        function showSelect(type, icon) {
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('select-page').classList.remove('hidden');
+            document.getElementById('select-title').innerText = type.toUpperCase() + " FALI";
+            document.getElementById('select-icon').innerText = icon;
+        }
+
+        function goHome() {
+            document.getElementById('home-page').classList.remove('hidden');
+            document.getElementById('select-page').classList.add('hidden');
+            document.getElementById('result-page').classList.add('hidden');
+            document.getElementById('preview-container').classList.add('hidden');
+        }
+
+        function handleFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('image-preview').src = e.target.result;
+                    document.getElementById('preview-container').classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function startAnalyze() {
+            document.getElementById('select-page').innerHTML = "<h2 class='text-2xl animate-pulse'>Mistik enerjiler analiz ediliyor...</h2>";
+            
+            // server.py'den aldığım örnek cevapları buraya simüle ettim
+            setTimeout(() => {
+                document.getElementById('select-page').classList.add('hidden');
+                document.getElementById('result-page').classList.remove('hidden');
+                document.getElementById('res-general').innerText = "Yıldız haritanızda bugün büyük bir enerji yoğunlaşması var. Beklenmedik bir haber kapınızda.";
+                document.getElementById('res-love').innerText = "Kalbinizin sesini dinlemeniz gereken bir dönem. Eski bir dost ile sürpriz bir karşılaşma olabilir.";
+                document.getElementById('res-career').innerText = "İş hayatınızda sabırlı olun, emeklerinizin karşılığını çok yakında alacaksınız.";
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
